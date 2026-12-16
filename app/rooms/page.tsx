@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { RoomCard } from "@/components/RoomCard";
+import { RoomCardV2 } from "@/components/RoomCardV2";
 import { FilterBar } from "@/components/FilterBar";
 import { getAllRooms, filterRooms } from "@/lib/rooms";
 import { trackPageView } from "@/lib/analytics";
+import { isFeatureEnabled } from "@/lib/feature-flags";
+import workshopConfig from "@/docs/workshop-config.json";
 import type { Room, RoomFilters } from "@/types";
 
 export default function RoomsPage() {
   const [rooms, setRooms] = useState<Room[]>(getAllRooms());
+  const isRoomListingV2Enabled = isFeatureEnabled(workshopConfig.featureFlagKey);
 
   useEffect(() => {
     trackPageView("room_listing");
@@ -49,7 +53,9 @@ export default function RoomsPage() {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {rooms.map((room) => (
-            <RoomCard key={room.id} room={room} />
+            isRoomListingV2Enabled
+              ? <RoomCardV2 key={room.id} room={room} />
+              : <RoomCard key={room.id} room={room} />
           ))}
         </div>
       )}

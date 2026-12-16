@@ -1,0 +1,12 @@
+---
+description: Analytics conventions for StayView pages and components
+globs: ["app/**/*.tsx", "components/**/*.tsx"]
+alwaysApply: false
+---
+
+# Analytics Standards
+
+- Pages that already track a view call `trackPageView` once on mount.
+- Event names follow `{page}_{element}_{action}`. Helpers in `lib/analytics.ts` append the action, so pass `page` and `element`, not a pre-built full name.
+- Call analytics only from client components; never import `lib/analytics.ts` into a server component.
+- Do not invent a second analytics client.
