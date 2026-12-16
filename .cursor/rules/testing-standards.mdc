@@ -1,0 +1,13 @@
+---
+description: Testing conventions for StayView unit and end-to-end tests
+globs: ["**/*.test.ts", "**/*.test.tsx", "e2e/**/*.ts"]
+alwaysApply: false
+---
+
+# Testing Standards
+
+- Co-locate Vitest tests beside the unit under test and use Testing Library.
+- Query by role, label, or visible text, not by Tailwind class strings.
+- When a component branches on `isFeatureEnabled`, cover both flag-on and flag-off behavior.
+- Do not delete or weaken an assertion to force a pass.
+- Leave `e2e/rooms.spec.ts` V1 cases intact; put V2 scenarios in `e2e/rooms-v2.spec.ts`.

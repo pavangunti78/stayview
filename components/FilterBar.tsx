@@ -1,13 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import type { RoomCategory, BedType, RoomFilters } from "@/types";
+import type { Amenity, RoomCategory, BedType, RoomFilters } from "@/types";
 import { trackClick } from "@/lib/analytics";
 
 interface FilterBarProps {
   onFilterChange: (filters: RoomFilters) => void;
   initialFilters?: RoomFilters;
 }
+
+const AMENITIES: { value: Amenity; label: string }[] = [
+  { value: "wifi", label: "WiFi" },
+  { value: "parking", label: "Parking" },
+  { value: "pool", label: "Pool" },
+  { value: "spa", label: "Spa" },
+  { value: "gym", label: "Fitness" },
+  { value: "restaurant", label: "Restaurant" },
+  { value: "bar", label: "Bar" },
+  { value: "room-service", label: "Room service" },
+  { value: "concierge", label: "Concierge" },
+  { value: "ocean-view", label: "Ocean view" },
+  { value: "balcony", label: "Balcony" },
+  { value: "minibar", label: "Minibar" },
+  { value: "kitchen", label: "Kitchen" },
+  { value: "pet-friendly", label: "Pet friendly" },
+];
 
 const CATEGORIES: { value: RoomCategory | ""; label: string }[] = [
   { value: "", label: "All Categories" },
@@ -40,17 +57,26 @@ export function FilterBar({ onFilterChange, initialFilters = {} }: FilterBarProp
   const [bedType, setBedType] = useState<BedType | "">(initialFilters.bedType ?? "");
   const [priceRange, setPriceRange] = useState("");
   const [guests, setGuests] = useState<number | "">(initialFilters.guests ?? "");
+  const [amenities, setAmenities] = useState<Amenity[]>(initialFilters.amenities ?? []);
 
-  function applyFilters(updates: Partial<{ category: RoomCategory | ""; bedType: BedType | ""; priceRange: string; guests: number | "" }>) {
+  function applyFilters(updates: Partial<{
+    category: RoomCategory | "";
+    bedType: BedType | "";
+    priceRange: string;
+    guests: number | "";
+    amenities: Amenity[];
+  }>): void {
     const newCategory = updates.category ?? category;
     const newBedType = updates.bedType ?? bedType;
     const newPriceRange = updates.priceRange ?? priceRange;
     const newGuests = updates.guests ?? guests;
+    const newAmenities = updates.amenities ?? amenities;
 
     const filters: RoomFilters = {};
     if (newCategory) filters.category = newCategory as RoomCategory;
     if (newBedType) filters.bedType = newBedType as BedType;
     if (newGuests) filters.guests = newGuests as number;
+    if (newAmenities.length > 0) filters.amenities = newAmenities;
 
     if (newPriceRange) {
       const [min, max] = newPriceRange.split("-").map(Number);
@@ -146,6 +172,40 @@ export function FilterBar({ onFilterChange, initialFilters = {} }: FilterBarProp
               <option key={n} value={n}>{n}+</option>
             ))}
           </select>
+        </div>
+
+        <div className="sm:col-span-2 lg:col-span-4">
+          <span className="block text-sm font-medium text-neutral-700 mb-2">Amenities</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Amenities">
+            {AMENITIES.map((amenity) => {
+              const selected = amenities.includes(amenity.value);
+              return (
+                <button
+                  key={amenity.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    const nextAmenities = selected
+                      ? amenities.filter((value) => value !== amenity.value)
+                      : [...amenities, amenity.value];
+                    setAmenities(nextAmenities);
+                    trackClick("room_listing", "amenity_filter", {
+                      amenity: amenity.value,
+                      selected: !selected,
+                    });
+                    applyFilters({ amenities: nextAmenities });
+                  }}
+                  className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                    selected
+                      ? "border-brand-500 bg-brand-500 text-white"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-brand-400"
+                  }`}
+                >
+                  {amenity.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
